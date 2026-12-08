@@ -23,6 +23,7 @@ class DetectLicenseTest extends TestCase
             'bsd-3-clause_markdown' => ['bsd-3-clause_markdown', 'bsd-3-clause'],
             'bsd-3-lists' => ['bsd-3-lists', 'bsd-3-clause'],
             'bsd-3-noendorseslash' => ['bsd-3-noendorseslash', 'bsd-3-clause'],
+            'bsd-3-multilinecopyright' => ['bsd-3-multilinecopyright', 'bsd-3-clause'],
             'bsl' => ['bsl', 'bsl-1.0'],
             'case-sensitive' => ['case-sensitive', null],
             'cc-by-4.0_markdown' => ['cc-by-4.0_markdown', 'cc-by-4.0'],
