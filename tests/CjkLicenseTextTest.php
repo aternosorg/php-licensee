@@ -102,7 +102,11 @@ class CjkLicenseTextTest extends TestCase
         );
         $content = new LicenseText($reordered, 'LICENSE');
 
-        $this->assertEqualsCanonicalizing($this->mulan->getText()->getWordSet(), $content->getWordSet());
+        $licenseWords = $this->mulan->getText()->getWordSet();
+        $reorderedWords = $content->getWordSet();
+        sort($licenseWords);
+        sort($reorderedWords);
+        $this->assertSame($licenseWords, $reorderedWords);
         $this->assertNull(new ExactMatcher($content)->getMatch());
     }
 }
