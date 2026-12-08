@@ -47,6 +47,6 @@ class Constants
         "sublicense" => ["sub-license", "sub license"],
         "utilization" => ["utilisation"],
         "while" => ["whilst"],
-        "wilfull" => ["wilful"],
+        "wilfull" => ["wilful", "willful"],
     ];
 }

@@ -169,10 +169,12 @@ function createConstants(): void
     $template = file_get_contents(__DIR__ . "/../data/templates/Constants.php.template");
 
     $equivalentWords = [];
-    $data = file_get_contents(__DIR__ . "/../data/license-list-XML/equivalentwords.txt");
+    // Our own additions are kept outside of license-list-XML, because that directory is replaced on every update
+    $data = file_get_contents(__DIR__ . "/../data/license-list-XML/equivalentwords.txt") . "\n"
+        . file_get_contents(__DIR__ . "/../data/equivalentwords-additions.txt");
     foreach (explode("\n", $data) as $line) {
         $line = trim($line);
-        if ($line === "") {
+        if ($line === "" || str_starts_with($line, "#")) {
             continue;
         }
 
