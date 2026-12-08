@@ -32,6 +32,11 @@ $license = $licensee->findLicenseById('mit');
 echo "Found " . $license->getTitle() . "\n";
 ```
 
+The ID can be a choosealicense.com ID like `mit` or an SPDX ID like `MIT`, in any case.
+SPDX IDs with the suffix `-or-later`, `-only` or the deprecated `+` find the license without the suffix,
+so `LGPL-3.0-or-later` finds the LGPL 3.0 license.
+The returned license does not tell these variants apart.
+
 ### Detect license by title
 
 ```php
@@ -62,7 +67,7 @@ If not set, the default value of 98.0 will be used.
 
 ### Errors
 
-`findLicenseByTitle` and `findLicenseByContent` throw an `\Aternos\Licensee\Exception\RegExpException`
+`findLicenseById`, `findLicenseByTitle` and `findLicenseByContent` throw an `\Aternos\Licensee\Exception\RegExpException`
 if a regular expression fails, for example because the input hits the PCRE backtracking limit.
 
 ### Get license information
