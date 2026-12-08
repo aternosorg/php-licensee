@@ -8,6 +8,11 @@ Information about licenses is generated from data from [choosealicense.com](http
 and the [SPDX License List](https://github.com/spdx/license-list-XML).
 Note that only licenses that are listed on choosealicense.com can be detected by this library.
 
+## Requirements
+
+- PHP 8.4 or newer
+- PHP extensions `dom`, `mbstring` and `yaml`
+
 ## Installation
 
 ```shell
