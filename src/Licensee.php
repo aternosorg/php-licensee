@@ -13,12 +13,41 @@ use Aternos\Licensee\Matcher\MatcherResult;
 class Licensee
 {
     /**
+     * Matches an SPDX ID with an "or later" or "only" suffix,
+     * e.g. "LGPL-3.0-or-later", "GPL-2.0-only" or the deprecated "GPL-2.0+"
+     */
+    private const string SPDX_SUFFIX_REGEX = '/^(?<baseId>.+?)(?:-or-later|-only|\+)$/i';
+
+    /**
      * Find a license with the given choosealicense.com ID or SPDX ID
+     *
+     * SPDX IDs with the suffixes "-or-later", "-only" or "+" find the license without the suffix,
+     * e.g. "LGPL-3.0-or-later" finds "lgpl-3.0".
+     *
+     * @param string $id
+     * @return License|null
+     * @throws RegExpException
+     */
+    public function findLicenseById(string $id): ?License
+    {
+        $license = $this->findLicenseByExactId($id);
+        if ($license !== null) {
+            return $license;
+        }
+
+        if (!RegExpException::handleFalse(preg_match(self::SPDX_SUFFIX_REGEX, $id, $matches))) {
+            return null;
+        }
+        return $this->findLicenseByExactId($matches['baseId']);
+    }
+
+    /**
+     * Find a license whose choosealicense.com ID or SPDX ID is exactly the given ID, ignoring case
      *
      * @param string $id
      * @return License|null
      */
-    public function findLicenseById(string $id): ?License
+    private function findLicenseByExactId(string $id): ?License
     {
         $lowercaseId = strtolower($id);
         foreach (License::getAll() as $license) {

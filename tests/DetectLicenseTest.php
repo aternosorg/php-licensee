@@ -101,6 +101,29 @@ class DetectLicenseTest extends TestCase
         }
     }
 
+    public static function licenseIdDataProvider(): array
+    {
+        return [
+            'key' => ['mit', 'mit'],
+            'spdx id' => ['MIT', 'mit'],
+            'or-later suffix' => ['LGPL-3.0-or-later', 'lgpl-3.0'],
+            'only suffix' => ['GPL-2.0-only', 'gpl-2.0'],
+            'lowercase or-later suffix' => ['agpl-3.0-or-later', 'agpl-3.0'],
+            'deprecated plus suffix' => ['GPL-2.0+', 'gpl-2.0'],
+            'unknown id with suffix' => ['unknown-or-later', null],
+            'suffix only' => ['-only', null],
+        ];
+    }
+
+    #[DataProvider('licenseIdDataProvider')]
+    public function testFindLicenseById(string $id, ?string $expected): void
+    {
+        $licensee = new Licensee();
+        $license = $licensee->findLicenseById($id);
+
+        $this->assertEquals($expected, $license?->getKey());
+    }
+
     public function testPreferExactTitleMatchOverMatchWithoutVersion(): void
     {
         $licensee = new Licensee();
