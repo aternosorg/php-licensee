@@ -12,7 +12,7 @@ class ExactMatcher extends Matcher
      */
     protected function match(License $license): float
     {
-        if ($license->getText()->getWordSet() === $this->content->getWordSet()) {
+        if ($license->getText()->getNormalizedContent() === $this->content->getNormalizedContent()) {
             return 100;
         } else {
             return 0;
