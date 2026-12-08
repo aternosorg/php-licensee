@@ -1,0 +1,4 @@
+# Equivalent words that are missing in equivalentwords.txt of the SPDX License List,
+# in the same format: one pair per line, separated by a comma.
+# SPDX maps "wilful" to "wilfull", the American spelling "willful" was missing.
+willful,wilful
