@@ -52,6 +52,7 @@ class DetectLicenseTest extends TestCase
             'license-in-parent-folder' => ['license-in-parent-folder', 'mit'],
             'license-with-readme-reference' => ['license-with-readme-reference', 'mit'],
             'mit' => ['mit', 'mit'],
+            'mit-html-comments' => ['mit-html-comments', 'mit'],
             'mit-optional' => ['mit-optional', 'mit'],
             'mit-with-copyright' => ['mit-with-copyright', 'mit'],
             'mit_markdown' => ['mit_markdown', 'mit'],

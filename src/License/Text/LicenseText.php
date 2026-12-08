@@ -26,6 +26,7 @@ use Aternos\Licensee\TextTransformer\StripCopyrightTransformer;
 use Aternos\Licensee\TextTransformer\StripDevelopedByTransformer;
 use Aternos\Licensee\TextTransformer\StripEndOfTermsTransformer;
 use Aternos\Licensee\TextTransformer\StripHrsTransformer;
+use Aternos\Licensee\TextTransformer\StripHtmlCommentsTransformer;
 use Aternos\Licensee\TextTransformer\StripLinkMarkupTransformer;
 use Aternos\Licensee\TextTransformer\StripMarkdownHeadings;
 use Aternos\Licensee\TextTransformer\StripMitOptionalTransformer;
@@ -60,6 +61,7 @@ class LicenseText
         $versionTransformer = new StripVersionTransformer();
 
         $this->transformers = [
+            new StripHtmlCommentsTransformer(),
             new StripHrsTransformer(),
             new StripCommentsTransformer(),
             new StripMarkdownHeadings(),
