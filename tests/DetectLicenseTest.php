@@ -21,8 +21,10 @@ class DetectLicenseTest extends TestCase
             'bsd-2-author' => ['bsd-2-author', 'bsd-2-clause'],
             'bsd-3-authorowner' => ['bsd-3-authorowner', 'bsd-3-clause'],
             'bsd-3-clause_markdown' => ['bsd-3-clause_markdown', 'bsd-3-clause'],
+            'bsd-3-linebreak-owner' => ['bsd-3-linebreak-owner', 'bsd-3-clause'],
             'bsd-3-lists' => ['bsd-3-lists', 'bsd-3-clause'],
             'bsd-3-noendorseslash' => ['bsd-3-noendorseslash', 'bsd-3-clause'],
+            'bsd-3-multilinecopyright' => ['bsd-3-multilinecopyright', 'bsd-3-clause'],
             'bsl' => ['bsl', 'bsl-1.0'],
             'case-sensitive' => ['case-sensitive', null],
             'cc-by-4.0_markdown' => ['cc-by-4.0_markdown', 'cc-by-4.0'],
@@ -52,6 +54,7 @@ class DetectLicenseTest extends TestCase
             'license-in-parent-folder' => ['license-in-parent-folder', 'mit'],
             'license-with-readme-reference' => ['license-with-readme-reference', 'mit'],
             'mit' => ['mit', 'mit'],
+            'mit-html-comments' => ['mit-html-comments', 'mit'],
             'mit-optional' => ['mit-optional', 'mit'],
             'mit-with-copyright' => ['mit-with-copyright', 'mit'],
             'mit_markdown' => ['mit_markdown', 'mit'],
@@ -67,10 +70,10 @@ class DetectLicenseTest extends TestCase
     }
 
     /**
-     * @param $path
+     * @param string $path
      * @return LicenseText|null
      */
-    protected function findLicense($path): ?LicenseText
+    protected function findLicense(string $path): ?LicenseText
     {
         foreach (scandir($path) as $file) {
             if (is_file($path . $file)) {
