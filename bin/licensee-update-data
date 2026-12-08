@@ -41,10 +41,39 @@ fclose($fp);
 removeDirectory($dataPath . "/choosealicense.com");
 mkdir($dataPath . "/choosealicense.com");
 
+/**
+ * Extract the files matching the given patterns from a gzipped tarball,
+ * dropping the top-level directory that GitHub adds to its tarballs
+ *
+ * @param string $tarball
+ * @param string $targetDirectory
+ * @param string[] $patterns - Wildcard patterns of the paths inside the tarball to extract
+ * @param string[] $excludePatterns - Wildcard patterns of the paths inside the tarball to skip, even if they match $patterns
+ * @return void
+ */
+function extractTarball(string $tarball, string $targetDirectory, array $patterns, array $excludePatterns = []): void
+{
+    $command = ["tar", "zxf", $tarball, "-C", $targetDirectory, "--strip-components=1"];
+    foreach ($excludePatterns as $excludePattern) {
+        $command[] = "--exclude=" . $excludePattern;
+    }
+
+    // GNU tar only matches wildcards in member names with this option, bsdtar always does
+    $isBsdTar = str_contains(explode("\n", shell_exec("tar --version") ?? "")[0], "bsdtar");
+    if (!$isBsdTar) {
+        $command[] = "--wildcards";
+    }
+
+    $command = implode(" ", array_map(escapeshellarg(...), [...$command, ...$patterns]));
+    exec($command, result_code: $resultCode);
+    if ($resultCode !== 0) {
+        throw new RuntimeException("Could not extract $tarball to $targetDirectory, tar exited with code $resultCode");
+    }
+}
+
 echo "Extracting choosealicense.com data\n";
-$bsdTar = str_contains(explode("\n", `tar --version`)[0], "bsdtar");
-$tarOpt = $bsdTar ? "" : "--wildcards";
-`tar zxf ${tmpFile} -C ${dataPath}/choosealicense.com ${tarOpt} --strip-components=1 */_data/* */_licenses/*`;
+// Only the yml files directly in _data are needed, not subdirectories like _data/i18n
+extractTarball($tmpFile, $dataPath . "/choosealicense.com", ["*/_data/*.yml", "*/_licenses/*"], ["*/_data/*/*"]);
 unlink($tmpFile);
 
 
@@ -54,7 +83,6 @@ foreach (glob($dataPath . "/choosealicense.com/_licenses/*.txt") as $file) {
     $include[] = "*/src/" . $content["spdx-id"] . ".xml";
 }
 $include[] = "*/equivalentwords.txt";
-$include = implode(" ", $include);
 
 echo "Downloading SPDX license list data\n";
 $tmpFile = tempnam(sys_get_temp_dir(), "licensee-update-data");
@@ -68,7 +96,7 @@ removeDirectory($dataPath . "/license-list-XML");
 mkdir($dataPath . "/license-list-XML");
 
 echo "Extracting SPDX license list data\n";
-`tar zxf ${tmpFile} -C ${dataPath}/license-list-XML ${tarOpt} --strip-components=1 ${include}`;
+extractTarball($tmpFile, $dataPath . "/license-list-XML", $include);
 unlink($tmpFile);
 
 function toScreamingSnakeCase(string $string): string
@@ -146,10 +174,12 @@ function createConstants(): void
     $template = file_get_contents(__DIR__ . "/../data/templates/Constants.php.template");
 
     $equivalentWords = [];
-    $data = file_get_contents(__DIR__ . "/../data/license-list-XML/equivalentwords.txt");
+    // Our own additions are kept outside of license-list-XML, because that directory is replaced on every update
+    $data = file_get_contents(__DIR__ . "/../data/license-list-XML/equivalentwords.txt") . "\n"
+        . file_get_contents(__DIR__ . "/../data/equivalentwords-additions.txt");
     foreach (explode("\n", $data) as $line) {
         $line = trim($line);
-        if ($line === "") {
+        if ($line === "" || str_starts_with($line, "#")) {
             continue;
         }
 

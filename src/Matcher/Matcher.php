@@ -59,11 +59,29 @@ abstract class Matcher
      */
     public function getMatch(float $confidenceThreshold = self::CONFIDENCE_THRESHOLD): ?MatcherResult
     {
-        $matches = $this->getAllMatches();
-        if (count($matches) === 0 || $matches[0]->getConfidence() < $confidenceThreshold) {
-            return null;
+        foreach ($this->getAllMatches() as $match) {
+            if ($match->getConfidence() < $confidenceThreshold) {
+                return null;
+            }
+
+            if ($this->isAcceptedMatch($match, $confidenceThreshold)) {
+                return $match;
+            }
         }
 
-        return $matches[0];
+        return null;
+    }
+
+    /**
+     * Check whether a result that reaches the confidence threshold should be returned as a match
+     *
+     * @param MatcherResult $result
+     * @param float $confidenceThreshold
+     * @return bool
+     * @throws RegExpException
+     */
+    protected function isAcceptedMatch(MatcherResult $result, float $confidenceThreshold): bool
+    {
+        return true;
     }
 }

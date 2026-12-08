@@ -27,6 +27,7 @@ use Aternos\Licensee\TextTransformer\StripCopyrightTransformer;
 use Aternos\Licensee\TextTransformer\StripDevelopedByTransformer;
 use Aternos\Licensee\TextTransformer\StripEndOfTermsTransformer;
 use Aternos\Licensee\TextTransformer\StripHrsTransformer;
+use Aternos\Licensee\TextTransformer\StripHtmlCommentsTransformer;
 use Aternos\Licensee\TextTransformer\StripLinkMarkupTransformer;
 use Aternos\Licensee\TextTransformer\StripMarkdownHeadings;
 use Aternos\Licensee\TextTransformer\StripMitOptionalTransformer;
@@ -43,7 +44,9 @@ class LicenseText
      */
     protected array $transformers;
     protected ?string $normalizedContent = null;
+    protected ?array $words = null;
     protected ?array $wordSet = null;
+    protected ?array $bigrams = null;
     protected ?array $normalizedFields = null;
     protected ?array $uniqueNormalizedFields = null;
     protected ?bool $potentialCCFalsePositives = null;
@@ -61,6 +64,7 @@ class LicenseText
         $versionTransformer = new StripVersionTransformer();
 
         $this->transformers = [
+            new StripHtmlCommentsTransformer(),
             new StripHrsTransformer(),
             new StripCommentsTransformer(),
             new StripMarkdownHeadings(),
@@ -127,18 +131,29 @@ class LicenseText
     }
 
     /**
-     * @return string[]
+     * Get all words of the normalized content in their original order
+     *
+     * @return string[] - Words like "and/or", "non-infringement" or "licensor's", including duplicates
+     * @throws RegExpException
+     */
+    public function getWords(): array
+    {
+        if ($this->words === null) {
+            $matches = [];
+            RegExpException::handleFalse(preg_match_all(static::getWordPattern(), $this->getNormalizedContent(), $matches));
+            $this->words = $matches[0];
+        }
+        return $this->words;
+    }
+
+    /**
+     * @return string[] - Unique words of the normalized content
      * @throws RegExpException
      */
     public function getWordSet(): array
     {
-        if (!isset($this->wordSet)) {
-            $matches = [];
-            if (RegExpException::handleFalse(preg_match_all(static::getWordPattern(), $this->getNormalizedContent(), $matches))) {
-                $this->wordSet = array_unique($matches[0]);
-            } else {
-                $this->wordSet = [];
-            }
+        if ($this->wordSet === null) {
+            $this->wordSet = array_unique($this->getWords());
         }
         return $this->wordSet;
     }
@@ -155,6 +170,26 @@ class LicenseText
     {
         $cjkCharacter = JoinCjkLinesTransformer::CJK_CHARACTER;
         return "/{$cjkCharacter}|(?:(?!{$cjkCharacter})[\\w\\/-](?:'s|(?<=s)')?)+/u";
+    }
+
+    /**
+     * Get all unique pairs of consecutive words.
+     * Unlike the word set, they depend on the order of the words.
+     *
+     * @return string[] - Pairs of words separated by a space, e.g. "permission is"
+     * @throws RegExpException
+     */
+    public function getBigrams(): array
+    {
+        if ($this->bigrams === null) {
+            $words = $this->getWords();
+            $bigrams = [];
+            for ($i = 1; $i < count($words); $i++) {
+                $bigrams[] = $words[$i - 1] . " " . $words[$i];
+            }
+            $this->bigrams = array_unique($bigrams);
+        }
+        return $this->bigrams;
     }
 
     /**
@@ -177,6 +212,25 @@ class LicenseText
         $overlap = count(array_intersect($wordSet, $other->getWordSet()));
         $total = count($wordSet) + count($other->getWordSet()) - count($this->getUniqueNormalizedFields());
         return ($overlap * 200.0) / ($total + intdiv($this->getVariationAdjustedLengthDelta($other), 4));
+    }
+
+    /**
+     * Get the Dice-Sørensen coefficient of the bigrams of both texts (0-100).
+     * Unlike getSimilarity(), this is low for texts that contain the same words in a different order.
+     *
+     * @param LicenseText $other
+     * @return float
+     * @throws RegExpException
+     */
+    public function getBigramSimilarity(LicenseText $other): float
+    {
+        $total = count($this->getBigrams()) + count($other->getBigrams());
+        if ($total === 0) {
+            return 0.0;
+        }
+
+        $overlap = count(array_intersect($this->getBigrams(), $other->getBigrams()));
+        return ($overlap * 200.0) / $total;
     }
 
     /**
