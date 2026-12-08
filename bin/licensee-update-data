@@ -44,7 +44,8 @@ mkdir($dataPath . "/choosealicense.com");
 echo "Extracting choosealicense.com data\n";
 $bsdTar = str_contains(explode("\n", `tar --version`)[0], "bsdtar");
 $tarOpt = $bsdTar ? "" : "--wildcards";
-`tar zxf ${tmpFile} -C ${dataPath}/choosealicense.com ${tarOpt} --strip-components=1 */_data/* */_licenses/*`;
+// Only the yml files directly in _data are needed, not subdirectories like _data/i18n
+`tar zxf ${tmpFile} -C ${dataPath}/choosealicense.com ${tarOpt} --strip-components=1 --exclude='*/_data/*/*' '*/_data/*.yml' '*/_licenses/*'`;
 unlink($tmpFile);
 
 
