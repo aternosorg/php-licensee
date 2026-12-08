@@ -67,10 +67,10 @@ class DetectLicenseTest extends TestCase
     }
 
     /**
-     * @param $path
+     * @param string $path
      * @return LicenseText|null
      */
-    protected function findLicense($path): ?LicenseText
+    protected function findLicense(string $path): ?LicenseText
     {
         foreach (scandir($path) as $file) {
             if (is_file($path . $file)) {
