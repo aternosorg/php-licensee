@@ -21,6 +21,7 @@ class DetectLicenseTest extends TestCase
             'bsd-2-author' => ['bsd-2-author', 'bsd-2-clause'],
             'bsd-3-authorowner' => ['bsd-3-authorowner', 'bsd-3-clause'],
             'bsd-3-clause_markdown' => ['bsd-3-clause_markdown', 'bsd-3-clause'],
+            'bsd-3-linebreak-owner' => ['bsd-3-linebreak-owner', 'bsd-3-clause'],
             'bsd-3-lists' => ['bsd-3-lists', 'bsd-3-clause'],
             'bsd-3-noendorseslash' => ['bsd-3-noendorseslash', 'bsd-3-clause'],
             'bsl' => ['bsl', 'bsl-1.0'],
