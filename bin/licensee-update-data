@@ -48,11 +48,15 @@ mkdir($dataPath . "/choosealicense.com");
  * @param string $tarball
  * @param string $targetDirectory
  * @param string[] $patterns - Wildcard patterns of the paths inside the tarball to extract
+ * @param string[] $excludePatterns - Wildcard patterns of the paths inside the tarball to skip, even if they match $patterns
  * @return void
  */
-function extractTarball(string $tarball, string $targetDirectory, array $patterns): void
+function extractTarball(string $tarball, string $targetDirectory, array $patterns, array $excludePatterns = []): void
 {
     $command = ["tar", "zxf", $tarball, "-C", $targetDirectory, "--strip-components=1"];
+    foreach ($excludePatterns as $excludePattern) {
+        $command[] = "--exclude=" . $excludePattern;
+    }
 
     // GNU tar only matches wildcards in member names with this option, bsdtar always does
     $isBsdTar = str_contains(explode("\n", shell_exec("tar --version") ?? "")[0], "bsdtar");
@@ -68,7 +72,8 @@ function extractTarball(string $tarball, string $targetDirectory, array $pattern
 }
 
 echo "Extracting choosealicense.com data\n";
-extractTarball($tmpFile, $dataPath . "/choosealicense.com", ["*/_data/*", "*/_licenses/*"]);
+// Only the yml files directly in _data are needed, not subdirectories like _data/i18n
+extractTarball($tmpFile, $dataPath . "/choosealicense.com", ["*/_data/*.yml", "*/_licenses/*"], ["*/_data/*/*"]);
 unlink($tmpFile);
 
 
