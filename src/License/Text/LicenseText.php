@@ -12,6 +12,7 @@ use Aternos\Licensee\TextTransformer\GenericStripTitleTransformer;
 use Aternos\Licensee\TextTransformer\HtmlTransformer;
 use Aternos\Licensee\TextTransformer\HttpsTransformer;
 use Aternos\Licensee\TextTransformer\HyphenatedTransformer;
+use Aternos\Licensee\TextTransformer\JoinCjkLinesTransformer;
 use Aternos\Licensee\TextTransformer\ListTransformer;
 use Aternos\Licensee\TextTransformer\LowercaseTransformer;
 use Aternos\Licensee\TextTransformer\QuoteTransformer;
@@ -89,6 +90,7 @@ class LicenseText
             new StripBlockMarkupTransformer(),
             new StripDevelopedByTransformer(),
             new StripEndOfTermsTransformer(),
+            new JoinCjkLinesTransformer(),
             new StripWhitespaceTransformer(),
             new StripMitOptionalTransformer()
         ];
@@ -132,13 +134,27 @@ class LicenseText
     {
         if (!isset($this->wordSet)) {
             $matches = [];
-            if (RegExpException::handleFalse(preg_match_all('/(?:[\w\/-](?:\'s|(?<=s)\')?)+/', $this->getNormalizedContent(), $matches))) {
+            if (RegExpException::handleFalse(preg_match_all(static::getWordPattern(), $this->getNormalizedContent(), $matches))) {
                 $this->wordSet = array_unique($matches[0]);
             } else {
                 $this->wordSet = [];
             }
         }
         return $this->wordSet;
+    }
+
+    /**
+     * Get the pattern that matches a single word.
+     * Each CJK character counts as a word, because Chinese and Japanese text has no spaces between words.
+     * Other words consist of word characters, slashes and hyphens, optionally followed by a possessive "'s" or "s'",
+     * e.g. "and/or", "non-infringement", "licensor's" or "许"
+     *
+     * @return string
+     */
+    protected static function getWordPattern(): string
+    {
+        $cjkCharacter = JoinCjkLinesTransformer::CJK_CHARACTER;
+        return "/{$cjkCharacter}|(?:(?!{$cjkCharacter})[\\w\\/-](?:'s|(?<=s)')?)+/u";
     }
 
     /**
